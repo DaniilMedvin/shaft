@@ -10,4 +10,9 @@ public class Building
         Floors = floors;
         Elevator = elevator;
     }
+
+    public void Step()
+    {
+        Elevator.Step();
+    }
 }
