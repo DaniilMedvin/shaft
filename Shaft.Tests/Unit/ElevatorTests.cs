@@ -337,22 +337,37 @@ public class ElevatorTests
     }
 
     [Fact]
-    public void Step_SeveralStops_ServesInArrivalOrder()
+    public void Step_SeveralStops_ServesInFloorOrder()
     {
         var elevator = new Elevator(1);
 
         elevator.RequestFloor(5);
-        elevator.RequestFloor(8);
         elevator.RequestFloor(3);
+        elevator.RequestFloor(7);
+
+        MoveToNextTarget(elevator);
+        Assert.Equal(3, elevator.CurrentFloor);
 
         MoveToNextTarget(elevator);
         Assert.Equal(5, elevator.CurrentFloor);
 
         MoveToNextTarget(elevator);
-        Assert.Equal(8, elevator.CurrentFloor);
+        Assert.Equal(7, elevator.CurrentFloor);
+    }
+
+    [Fact]
+    public void Step_StopsAboveAndBelow_FinishesUpThenTurnsDown()
+    {
+        var elevator = new Elevator(1);
+        MoveTo(elevator, 5);
+
+        elevator.RequestFloor(7);
+        elevator.RequestFloor(2);
+        MoveToNextTarget(elevator);
+        Assert.Equal(7, elevator.CurrentFloor);
 
         MoveToNextTarget(elevator);
-        Assert.Equal(3, elevator.CurrentFloor);
+        Assert.Equal(2, elevator.CurrentFloor);
     }
 
     [Fact]
