@@ -16,4 +16,16 @@ public class BuildingTests
 
         Assert.Equal(ElevatorState.MovingUp, elevator.State);
     }
+
+    [Fact]
+    public void Step_PendingCall_PassesFloorToElevator()
+    {
+        var elevator = new Elevator(1);
+        var building = new Building(FloorsCount, elevator);
+
+        building.AddCall(new Call(5, Direction.Up));
+        building.Step();
+
+        Assert.Equal(ElevatorState.MovingUp, elevator.State);
+    }
 }

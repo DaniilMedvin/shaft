@@ -9,8 +9,7 @@ public class Elevator
     public ElevatorState State { get; private set; }
     public IReadOnlyCollection<int> RequestedFloors => _requestedFloors;
 
-    private readonly Queue<int> _requestedFloors = new();
-    private int? _lastRequestedFloor;
+    private readonly SortedSet<int> _requestedFloors = new();
     private int _doorsOpenTicks;
 
     public Elevator(int number)
@@ -25,11 +24,7 @@ public class Elevator
         if (floor == CurrentFloor && State == ElevatorState.Idle) { OpenDoors(); return; }
         if (floor == CurrentFloor && State == ElevatorState.DoorsOpen) return;
 
-        if (_lastRequestedFloor == floor)
-            return;
-
-        _requestedFloors.Enqueue(floor);
-        _lastRequestedFloor = floor;
+        _requestedFloors.Add(floor);
     }
 
     public void Step()
@@ -42,7 +37,7 @@ public class Elevator
 
                 if (!TryOpenIfTargetFloor())
                 {
-                    State = _requestedFloors.Peek() > CurrentFloor
+                    State = _requestedFloors.Max > CurrentFloor
                         ? ElevatorState.MovingUp
                         : ElevatorState.MovingDown;
                 }
@@ -70,15 +65,11 @@ public class Elevator
     }
     private bool TryOpenIfTargetFloor()
     {
-        if (CurrentFloor == _requestedFloors.Peek())
-        {
-            _requestedFloors.Dequeue();
-            OpenDoors();
+        if (!_requestedFloors.Remove(CurrentFloor))
+            return false;
 
-            return true;
-        }
-
-        return false;
+        OpenDoors();
+        return true;
     }
 
     private void OpenDoors()
