@@ -47,7 +47,7 @@ public class BuildingTests
 
         Assert.Throws<InvalidFloorException>(() => building.AddCall(new Call(FloorsCount + 1, Direction.Up)));
     }
-    
+
     [Theory]
     [MemberData(nameof(Calls))]
     public void AddCall_FirstAndLastFloor_DoesNotThrow(Call call)
@@ -55,10 +55,10 @@ public class BuildingTests
         var elevator = new Elevator(1);
         elevator.MoveTo(5);
         var building = new Building(FloorsCount, elevator);
-        
+
         building.AddCall(call);
         building.Step();
-        
+
         Assert.Equal(call.Floor, elevator.RequestedFloors.Single());
     }
     public static IEnumerable<object[]> Calls()
