@@ -8,6 +8,8 @@ public class Elevator
     public int CurrentFloor { get; private set; }
     public ElevatorState State { get; private set; }
     public IReadOnlyCollection<int> RequestedFloors => _requestedFloors;
+    public event EventHandler<ElevatorEventArgs>? DoorsOpened;
+    public event EventHandler<ElevatorEventArgs>? Arrived;
 
     private readonly SortedSet<int> _requestedFloors = new();
     private int _doorsOpenTicks;
@@ -68,6 +70,7 @@ public class Elevator
         if (!_requestedFloors.Remove(CurrentFloor))
             return false;
 
+        Arrived?.Invoke(this, new ElevatorEventArgs(Number, CurrentFloor));
         OpenDoors();
         return true;
     }
@@ -75,6 +78,7 @@ public class Elevator
     private void OpenDoors()
     {
         State = ElevatorState.DoorsOpen;
+        DoorsOpened?.Invoke(this, new ElevatorEventArgs(Number, CurrentFloor));
     }
 
     private void CloseDoors()
