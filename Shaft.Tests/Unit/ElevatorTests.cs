@@ -416,4 +416,70 @@ public class ElevatorTests
             elevator.Step();
         } while (elevator.State != ElevatorState.Idle);
     }
+
+    [Fact]
+    public void Step_ReachesRequestedFloor_RaisesArrivedWithFloor()
+    {
+        var elevator = new Elevator(2);
+        ElevatorEventArgs? received = null;
+        elevator.Arrived += (_, e) => received = e;
+        elevator.RequestFloor(FloorNum);
+
+        for (int i = 0; i < FloorNum; i++)
+        {
+            elevator.Step();
+        }
+
+        Assert.NotNull(received);
+        Assert.Equal(FloorNum, received.Floor);
+        Assert.Equal(2, received.ElevatorNumber);
+    }
+
+    [Fact]
+    public void Step_ReachesRequestedFloor_RaisesDoorsOpened()
+    {
+        var elevator = new Elevator(2);
+        ElevatorEventArgs? received = null;
+        elevator.DoorsOpened += (_, e) => received = e;
+        elevator.RequestFloor(FloorNum);
+
+        for (int i = 0; i < FloorNum; i++)
+        {
+            elevator.Step();
+        }
+
+        Assert.NotNull(received);
+        Assert.Equal(FloorNum, received.Floor);
+        Assert.Equal(2, received.ElevatorNumber);
+    }
+
+    [Fact]
+    public void Step_PassesNotRequestedFloor_DoesNotRaiseArrived()
+    {
+        var elevator = new Elevator(1);
+        var arrivedFloors = new List<int>();
+        elevator.Arrived += (_, e) => arrivedFloors.Add(e.Floor);
+        elevator.RequestFloor(FloorNum);
+
+        elevator.Step();
+        elevator.Step();
+
+        Assert.Equal(2, elevator.CurrentFloor);
+        Assert.Empty(arrivedFloors);
+    }
+
+    [Fact]
+    public void RequestFloor_CurrentFloorWhenIdle_RaisesDoorsOpenedButNotArrived()
+    {
+        var elevator = new Elevator(1);
+        bool arrived = false;
+        bool doorsOpened = false;
+        elevator.Arrived += (_, _) => arrived = true;
+        elevator.DoorsOpened += (_, _) => doorsOpened = true;
+
+        elevator.RequestFloor(elevator.CurrentFloor);
+
+        Assert.True(doorsOpened);
+        Assert.False(arrived);
+    }
 }
