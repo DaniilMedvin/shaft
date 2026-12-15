@@ -21,7 +21,7 @@ public class Building
         {
             throw new InvalidFloorException($"Этаж {call.Floor} не существует, допустимы этажи от 1 до {Floors}");
         }
-        
+
         _pendingCalls.Enqueue(call);
     }
 
