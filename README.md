@@ -4,12 +4,22 @@
 
 Учебный проект на C#, идея — [Elevator App](https://github.com/florinpop17/app-ideas/blob/master/Projects/3-Advanced/Elevator-App.md).
 
+## Возможности
+
+- Здание с любым числом этажей и лифтов.
+- Вызовы с этажей (`call`) и кнопки в кабине (`go`).
+- Два диспетчера на выбор: ближайший свободный лифт и попутный лифт.
+- Пассажиры с весом, вместимость лифта и перегруз.
+- Режим ЧС: все лифты едут на 1-й этаж.
+- Лог событий в `log.txt`.
+- Понятные ошибки в сценарии с номером строки, без падения программы.
+
 ## Запуск
 
 Нужен [.NET SDK 10](https://dotnet.microsoft.com/download).
 
 ```bash
-git clone <адрес репозитория>
+git clone https://github.com/DaniilMedvin/Shaft.git
 cd Shaft
 dotnet run --project Shaft -- scenario-multi.txt
 ```
@@ -92,10 +102,10 @@ call 7 down
 
 ### Как сменить диспетчер
 
-Одна строка в `Shaft/Program.cs`:
+Одна строка в `Shaft/Program.cs`: замени `new CollectiveDispatcher()` на `new NearestIdleDispatcher()`.
 
 ```csharp
-IDispatcher dispatcher = new CollectiveDispatcher(); // или new NearestIdleDispatcher()
+IDispatcher dispatcher = new CollectiveDispatcher();
 ```
 
 На `scenario-multi.txt` попутный диспетчер справляется за 21 такт, ближайший свободный — за 24.
