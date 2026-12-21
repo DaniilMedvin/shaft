@@ -1,23 +1,31 @@
-﻿namespace Shaft.Core;
+﻿using Shaft.Core.Exceptions;
+
+namespace Shaft.Core;
 
 public class Elevator
 {
     public const int DoorOpenDuration = 3;
+    public const int DefaultCapacity = 400;
 
     public int Number { get; }
     public int CurrentFloor { get; private set; }
     public ElevatorState State { get; private set; }
     public IReadOnlyCollection<int> RequestedFloors => _requestedFloors;
     public bool IsFree => State == ElevatorState.Idle && _requestedFloors.Count == 0;
+    public int Capacity { get; }
+    public int Load => _passengers.Sum(p => p.Weight);
+    public IReadOnlyList<Passenger> Passengers => _passengers;
     public event EventHandler<ElevatorEventArgs>? DoorsOpened;
     public event EventHandler<ElevatorEventArgs>? Arrived;
 
     private readonly SortedSet<int> _requestedFloors = new();
+    private readonly List<Passenger> _passengers = new();
     private int _doorsOpenTicks;
 
-    public Elevator(int number)
+    public Elevator(int number, int capacity = DefaultCapacity)
     {
         Number = number;
+        Capacity = capacity;
         CurrentFloor = 1;
         State = ElevatorState.Idle;
     }
@@ -28,6 +36,18 @@ public class Elevator
         if (floor == CurrentFloor && State == ElevatorState.DoorsOpen) return;
 
         _requestedFloors.Add(floor);
+    }
+
+    public void Board(Passenger passenger)
+    {
+        if (Load + passenger.Weight > Capacity)
+        {
+            throw new OverloadException(
+                $"Лифт {Number} перегружен: {Load} + {passenger.Weight} кг больше {Capacity} кг");
+        }
+
+        _passengers.Add(passenger);
+        RequestFloor(passenger.To);
     }
 
     public void Step()
@@ -78,6 +98,7 @@ public class Elevator
 
     private void OpenDoors()
     {
+        _passengers.RemoveAll(p => p.To == CurrentFloor);
         State = ElevatorState.DoorsOpen;
         DoorsOpened?.Invoke(this, new ElevatorEventArgs(Number, CurrentFloor));
     }

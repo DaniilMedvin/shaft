@@ -1,4 +1,4 @@
-using Shaft.Core;
+﻿using Shaft.Core;
 using Shaft.Core.Exceptions;
 
 namespace Shaft.Tests.Unit;
@@ -145,6 +145,27 @@ public class ScenarioParserTests
     public void TryParse_InvalidDirection_ReturnsFalse()
     {
         string cmd = "call 3 left";
+
+        bool result = ScenarioParser.TryParse(cmd, out var nullCommand);
+
+        Assert.False(result);
+        Assert.Null(nullCommand);
+    }
+
+    [Fact]
+    public void TryParse_PassengerLine_ReturnsPassengerCommand()
+    {
+        string cmd = "passenger 3 8 80";
+
+        ScenarioParser.TryParse(cmd, out var passengerCommand);
+
+        Assert.Equal(new PassengerCommand(3, 8, 80), passengerCommand);
+    }
+
+    [Fact]
+    public void TryParse_PassengerZeroWeight_ReturnsFalse()
+    {
+        string cmd = "passenger 3 8 0";
 
         bool result = ScenarioParser.TryParse(cmd, out var nullCommand);
 

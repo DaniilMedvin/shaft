@@ -42,7 +42,7 @@ class Program
 
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         Console.WriteLine($"Прочитано команд: {cmds.Count}");
-        Console.WriteLine("Легенда: #N — номер лифта, ↑ едет вверх, ↓ едет вниз, ▣ двери открыты, · стоит; число — этаж");
+        Console.WriteLine("Легенда: #N — номер лифта, ↑ едет вверх, ↓ едет вниз, ▣ двери открыты, · стоит; число — этаж, +N — пассажиров в лифте");
 
         int? floors = null;
         int elevatorCount = 1;
@@ -101,6 +101,9 @@ class Program
                     case CallCommand call:
                         building.AddCall(new Call(call.Floor, call.Dir));
                         break;
+                    case PassengerCommand passenger:
+                        building.AddPassenger(new Passenger(passenger.From, passenger.To, passenger.Weight));
+                        break;
                     case GoCommand go:
                         building.RequestFloor(go.ElevatorNum, go.Floor);
                         break;
@@ -113,7 +116,7 @@ class Program
                 }
             }
         }
-        catch (Exception ex) when (ex is InvalidFloorException or InvalidElevatorException)
+        catch (Exception ex) when (ex is InvalidFloorException or InvalidElevatorException or OverloadException)
         {
             Console.WriteLine($"Ошибка в сценарии: {ex.Message}");
             return 1;
@@ -140,7 +143,8 @@ class Program
     {
         _tick++;
         building.Step();
-        var states = building.Elevators.Select(e => $"#{e.Number} {Symbol(e.State)}{e.CurrentFloor}");
+        var states = building.Elevators.Select(e =>
+            $"#{e.Number} {Symbol(e.State)}{e.CurrentFloor}{(e.Passengers.Count > 0 ? $"+{e.Passengers.Count}" : "")}");
         Console.WriteLine($"[т {_tick}] {string.Join("  ", states)}");
         Thread.Sleep(TickDelayMs);
     }
