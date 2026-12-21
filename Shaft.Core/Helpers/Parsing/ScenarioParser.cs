@@ -143,6 +143,10 @@ public static class ScenarioParser
                     return true;
                 }
 
+            case "emergency":
+                command = parts.Length == 1 ? new EmergencyCommand() : null;
+                return command is not null;
+
             default:
                 command = null;
                 return false;

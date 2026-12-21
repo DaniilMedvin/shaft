@@ -8,6 +8,7 @@ public class Building
     public IReadOnlyList<Elevator> Elevators { get; }
 
     public IReadOnlyList<Passenger> WaitingPassengers => _waiting;
+    public bool IsEmergency { get; private set; }
 
     public bool IsIdle => _pendingCalls.Count == 0 && _waiting.Count == 0 && Elevators.All(e => e.IsFree);
 
@@ -37,12 +38,14 @@ public class Building
 
     public void AddCall(Call call)
     {
+        if (IsEmergency) return;
         ValidateFloor(call.Floor);
         _pendingCalls.Enqueue(call);
     }
 
     public void AddPassenger(Passenger passenger)
     {
+        if (IsEmergency) return;
         ValidateFloor(passenger.From);
         ValidateFloor(passenger.To);
 
@@ -63,6 +66,7 @@ public class Building
 
     public void RequestFloor(int elevatorNumber, int floor)
     {
+        if (IsEmergency) return;
         ValidateFloor(floor);
 
         var elevator = Elevators.FirstOrDefault(e => e.Number == elevatorNumber)
@@ -70,6 +74,18 @@ public class Building
                 $"Лифта {elevatorNumber} нет, допустимы лифты от 1 до {Elevators.Count}");
 
         elevator.RequestFloor(floor);
+    }
+
+    // Все лифты едут на 1-й без остановок, вызовы и ждущие пассажиры сбрасываются, новые не принимаются.
+    public void StartEmergency()
+    {
+        IsEmergency = true;
+        _pendingCalls.Clear();
+        _waiting.Clear();
+        foreach (var elevator in Elevators)
+        {
+            elevator.StartEmergency();
+        }
     }
 
     public void Step()

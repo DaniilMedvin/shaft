@@ -5,5 +5,6 @@ public enum ElevatorState
     Idle,
     MovingUp,
     MovingDown,
-    DoorsOpen
+    DoorsOpen,
+    Emergency
 }
