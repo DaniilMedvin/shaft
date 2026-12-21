@@ -174,6 +174,27 @@ public class ScenarioParserTests
     }
 
     [Fact]
+    public void TryParse_EmergencyLine_ReturnsEmergencyCommand()
+    {
+        string cmd = "emergency";
+
+        ScenarioParser.TryParse(cmd, out var emergencyCommand);
+
+        Assert.Equal(new EmergencyCommand(), emergencyCommand);
+    }
+
+    [Fact]
+    public void TryParse_EmergencyWithArgument_ReturnsFalse()
+    {
+        string cmd = "emergency 5";
+
+        bool result = ScenarioParser.TryParse(cmd, out var nullCommand);
+
+        Assert.False(result);
+        Assert.Null(nullCommand);
+    }
+
+    [Fact]
     public void ParseScenario_ValidScenario_ReturnsCommandsInOrder()
     {
         string cmds = "floors 2\n elevators 2";
