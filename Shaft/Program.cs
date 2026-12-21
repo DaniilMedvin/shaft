@@ -7,6 +7,7 @@ class Program
 {
     private const int TickDelayMs = 500;
     private const int MaxFinalTicks = 1000;
+    private const string LogPath = "log.txt";
 
     private static int _tick;
 
@@ -72,10 +73,23 @@ class Program
         var elevators = Enumerable.Range(1, elevatorCount).Select(n => new Elevator(n)).ToArray();
         IDispatcher dispatcher = new CollectiveDispatcher(); // или new NearestIdleDispatcher()
         var building = new Building(floors.Value, dispatcher, elevators);
+        FileLogger logger;
+        try
+        {
+            logger = new FileLogger(LogPath, () => _tick);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Console.WriteLine($"Не удалось открыть {LogPath}: {ex.Message}");
+            return 1;
+        }
+        using var log = logger; // файл закроется при любом выходе из Main
+
         foreach (var elevator in elevators)
         {
             elevator.DoorsOpened += (_, e) =>
                 Console.WriteLine($"[такт {_tick}] Лифт {e.ElevatorNumber}: этаж {e.Floor}, двери открыты");
+            logger.Attach(elevator);
         }
 
         try
