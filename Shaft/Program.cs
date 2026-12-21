@@ -13,6 +13,8 @@ class Program
 
     static int Main(string[] args)
     {
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
+
         if (args.Length != 1)
         {
             Console.WriteLine("Не указан файл сценария. Использование: Shaft <файл-сценария>");
@@ -40,7 +42,6 @@ class Program
             return 1;
         }
 
-        Console.OutputEncoding = System.Text.Encoding.UTF8;
         Console.WriteLine($"Прочитано команд: {cmds.Count}");
         Console.WriteLine("Легенда: #N — номер лифта, ↑ едет вверх, ↓ едет вниз, ▣ двери открыты, · стоит, ! ЧС (едет на 1-й); число — этаж, +N — пассажиров в лифте");
 
