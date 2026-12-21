@@ -135,4 +135,38 @@ public class BuildingTests
         Assert.True(building.IsIdle);
         Assert.Equal(2, building.Elevators[1].CurrentFloor);
     }
+
+    [Fact]
+    public void Step_AllElevatorsBusy_CallWaitsUntilElevatorIsFree()
+    {
+        var elevator = new Elevator(1);
+        var building = new Building(FloorsCount, elevator);
+        building.RequestFloor(1, 3);
+        building.Step();
+
+        building.AddCall(new Call(7, Direction.Down));
+        building.Step();
+        Assert.DoesNotContain(7, elevator.RequestedFloors);
+
+        for (int i = 0; i < 20 && !elevator.RequestedFloors.Contains(7); i++)
+        {
+            building.Step();
+        }
+        Assert.Contains(7, elevator.RequestedFloors);
+    }
+
+    [Fact]
+    public void Step_TwoCallsTwoFreeElevators_EachGetsOneCall()
+    {
+        var first = new Elevator(1);
+        var second = new Elevator(2);
+        var building = new Building(FloorsCount, first, second);
+
+        building.AddCall(new Call(4, Direction.Up));
+        building.AddCall(new Call(6, Direction.Up));
+        building.Step();
+
+        Assert.Equal(4, first.RequestedFloors.Single());
+        Assert.Equal(6, second.RequestedFloors.Single());
+    }
 }
