@@ -1,4 +1,4 @@
-﻿using Shaft.Core;
+using Shaft.Core;
 using Shaft.Core.Exceptions;
 
 namespace Shaft;
@@ -42,28 +42,38 @@ class Program
         Console.WriteLine($"Прочитано команд: {cmds.Count}");
 
         int? floors = null;
+        int elevatorCount = 1;
         foreach (var cmd in cmds)
         {
             if (cmd is SetFloorCommand setFloor)
             {
                 floors = setFloor.Floors;
             }
-            else if (cmd is SetElevatorCommand setElevator && setElevator.Elevators != 1)
+            else if (cmd is SetElevatorCommand setElevator)
             {
-                Console.WriteLine($"Пока поддерживается только 1 лифт, в сценарии: {setElevator.Elevators}");
-                return 1;
+                elevatorCount = setElevator.Elevators;
             }
         }
 
-        if (floors is null)
+        if (floors is null || floors < 1)
         {
-            Console.WriteLine("В сценарии нет команды floors");
+            Console.WriteLine("В сценарии нет команды floors с числом этажей от 1");
             return 1;
         }
 
-        var building = new Building(floors.Value, new Elevator(1));
-        building.Elevator.DoorsOpened += (_, e) =>
-            Console.WriteLine($"[такт {_tick}] Лифт {e.ElevatorNumber}: этаж {e.Floor}, двери открыты");
+        if (elevatorCount < 1)
+        {
+            Console.WriteLine($"Лифтов должно быть хотя бы 1, в сценарии: {elevatorCount}");
+            return 1;
+        }
+
+        var elevators = Enumerable.Range(1, elevatorCount).Select(n => new Elevator(n)).ToArray();
+        var building = new Building(floors.Value, elevators);
+        foreach (var elevator in elevators)
+        {
+            elevator.DoorsOpened += (_, e) =>
+                Console.WriteLine($"[такт {_tick}] Лифт {e.ElevatorNumber}: этаж {e.Floor}, двери открыты");
+        }
 
         try
         {
@@ -75,7 +85,7 @@ class Program
                         building.AddCall(new Call(call.Floor, call.Dir));
                         break;
                     case GoCommand go:
-                        building.Elevator.RequestFloor(go.Floor);
+                        building.RequestFloor(go.ElevatorNum, go.Floor);
                         break;
                     case WaitCommand wait:
                         for (int i = 0; i < wait.TickCount; i++)
@@ -86,23 +96,22 @@ class Program
                 }
             }
         }
-        catch (InvalidFloorException ex)
+        catch (Exception ex) when (ex is InvalidFloorException or InvalidElevatorException)
         {
             Console.WriteLine($"Ошибка в сценарии: {ex.Message}");
             return 1;
         }
 
         int ticks = 0;
-        do
+        while (!building.IsIdle && ticks < MaxFinalTicks)
         {
             Tick(building);
             ticks++;
-        } while ((building.Elevator.State != ElevatorState.Idle || building.Elevator.RequestedFloors.Count > 0)
-                 && ticks < MaxFinalTicks);
+        }
 
-        if (ticks >= MaxFinalTicks)
+        if (!building.IsIdle)
         {
-            Console.WriteLine($"Лифт не остановился за {MaxFinalTicks} тактов, симуляция прервана");
+            Console.WriteLine($"Лифты не остановились за {MaxFinalTicks} тактов, симуляция прервана");
             return 1;
         }
 
@@ -113,8 +122,10 @@ class Program
     {
         _tick++;
         building.Step();
-        var e = building.Elevator;
-        Console.WriteLine($"Лифт {e.Number}: этаж {e.CurrentFloor}, {e.State}, остановки: [{string.Join(", ", e.RequestedFloors)}]");
+        foreach (var e in building.Elevators)
+        {
+            Console.WriteLine($"Лифт {e.Number}: этаж {e.CurrentFloor}, {e.State}, остановки: [{string.Join(", ", e.RequestedFloors)}]");
+        }
         Thread.Sleep(TickDelayMs);
     }
 }
