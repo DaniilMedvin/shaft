@@ -39,7 +39,9 @@ class Program
             return 1;
         }
 
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
         Console.WriteLine($"Прочитано команд: {cmds.Count}");
+        Console.WriteLine("Легенда: #N — номер лифта, ↑ едет вверх, ↓ едет вниз, ▣ двери открыты, · стоит; число — этаж");
 
         int? floors = null;
         int elevatorCount = 1;
@@ -124,10 +126,16 @@ class Program
     {
         _tick++;
         building.Step();
-        foreach (var e in building.Elevators)
-        {
-            Console.WriteLine($"Лифт {e.Number}: этаж {e.CurrentFloor}, {e.State}, остановки: [{string.Join(", ", e.RequestedFloors)}]");
-        }
+        var states = building.Elevators.Select(e => $"#{e.Number} {Symbol(e.State)}{e.CurrentFloor}");
+        Console.WriteLine($"[т {_tick}] {string.Join("  ", states)}");
         Thread.Sleep(TickDelayMs);
     }
+
+    private static char Symbol(ElevatorState state) => state switch
+    {
+        ElevatorState.MovingUp => '↑',
+        ElevatorState.MovingDown => '↓',
+        ElevatorState.DoorsOpen => '▣',
+        _ => '·'
+    };
 }
