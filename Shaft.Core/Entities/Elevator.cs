@@ -8,6 +8,7 @@ public class Elevator
     public int CurrentFloor { get; private set; }
     public ElevatorState State { get; private set; }
     public IReadOnlyCollection<int> RequestedFloors => _requestedFloors;
+    public bool IsFree => State == ElevatorState.Idle && _requestedFloors.Count == 0;
     public event EventHandler<ElevatorEventArgs>? DoorsOpened;
     public event EventHandler<ElevatorEventArgs>? Arrived;
 
