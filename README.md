@@ -1,22 +1,24 @@
-# Shaft — симулятор лифтов
+# Shaft — elevator simulator
 
-Консольный симулятор здания с лифтами. Вызовы читаются из файла-сценария, симуляция идёт по тактам, на каждый такт в консоли печатается одна строка: где каждый лифт и что он делает.
+**English** | [Русский](README.ru.md)
 
-Учебный проект на C#, идея — [Elevator App](https://github.com/florinpop17/app-ideas/blob/master/Projects/3-Advanced/Elevator-App.md).
+A console simulator of a building with elevators. Calls are read from a scenario file, the simulation runs in ticks, and each tick prints one line to the console: where every elevator is and what it is doing.
 
-## Возможности
+A C# learning project based on the [Elevator App](https://github.com/florinpop17/app-ideas/blob/master/Projects/3-Advanced/Elevator-App.md) idea.
 
-- Здание с любым числом этажей и лифтов.
-- Вызовы с этажей (`call`) и кнопки в кабине (`go`).
-- Два диспетчера на выбор: ближайший свободный лифт и попутный лифт.
-- Пассажиры с весом, вместимость лифта и перегруз.
-- Режим ЧС: все лифты едут на 1-й этаж.
-- Лог событий в `log.txt`.
-- Понятные ошибки в сценарии с номером строки, без падения программы.
+## Features
 
-## Запуск
+- A building with any number of floors and elevators.
+- Hall calls (`call`) and cabin buttons (`go`).
+- Two dispatchers to choose from: nearest free elevator and an elevator already on its way.
+- Passengers with weight, elevator capacity and overload.
+- Emergency mode: all elevators go to floor 1.
+- Event log in `log.txt`.
+- Clear scenario errors with a line number; the program does not crash.
 
-Нужен [.NET SDK 10](https://dotnet.microsoft.com/download).
+## Getting started
+
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```bash
 git clone https://github.com/DaniilMedvin/Shaft.git
@@ -24,34 +26,34 @@ cd Shaft
 dotnet run --project Shaft -- scenario-multi.txt
 ```
 
-Аргумент — путь к файлу сценария. В репозитории два примера:
+The argument is the path to a scenario file. The repository has two examples:
 
-- `scenario.txt` — один лифт, три вызова и кнопка в кабине;
-- `scenario-multi.txt` — три лифта и шесть вызовов.
+- `scenario.txt` — one elevator, three calls and a cabin button;
+- `scenario-multi.txt` — three elevators and six calls.
 
-Тесты:
+Tests:
 
 ```bash
 dotnet test
 ```
 
-## Формат сценария
+## Scenario format
 
-Одна команда на строку. Пустые строки и всё после `#` пропускаются, регистр не важен.
+One command per line. Empty lines and everything after `#` are skipped; case does not matter.
 
-| Команда | Что делает |
+| Command | What it does |
 |---|---|
-| `floors N` | в здании N этажей (обязательная) |
-| `elevators N` | N лифтов, по умолчанию 1 |
-| `call F up` / `call F down` | вызов с этажа F вверх или вниз |
-| `go E F` | в лифте E нажали кнопку этажа F |
-| `passenger F T W` | на этаже F появился пассажир весом W кг, ему нужно на этаж T |
-| `wait N` | N тактов без новых команд |
-| `emergency` | режим ЧС: все лифты едут на 1-й этаж без остановок и открывают двери; новые команды не принимаются |
+| `floors N` | the building has N floors (required) |
+| `elevators N` | N elevators, 1 by default |
+| `call F up` / `call F down` | a call from floor F going up or down |
+| `go E F` | someone in elevator E pressed the button for floor F |
+| `passenger F T W` | a passenger weighing W kg appears on floor F and wants to go to floor T |
+| `wait N` | N ticks without new commands |
+| `emergency` | emergency mode: all elevators go to floor 1 without stops and open their doors; new commands are not accepted |
 
-`floors` и `elevators` применяются до начала симуляции, где бы они ни стояли. Остальные команды выполняются по порядку. Команды между двумя `wait` приходят в один такт. После последней команды симуляция идёт, пока все лифты не освободятся.
+`floors` and `elevators` apply before the simulation starts, wherever they are in the file. Other commands run in order. Commands between two `wait`s arrive in the same tick. After the last command the simulation runs until every elevator is free.
 
-Пример (`scenario-multi.txt`):
+Example (`scenario-multi.txt`):
 
 ```
 floors 12
@@ -68,7 +70,9 @@ wait 2
 call 7 down
 ```
 
-## Пример вывода
+## Sample output
+
+The console output is in Russian:
 
 ```
 Легенда: #N — номер лифта, ↑ едет вверх, ↓ едет вниз, ▣ двери открыты, · стоит, ! ЧС (едет на 1-й); число — этаж, +N — пассажиров в лифте
@@ -83,45 +87,52 @@ call 7 down
 Сценарий выполнен за 21 тактов (CollectiveDispatcher)
 ```
 
-Строки `[такт N] Лифт ...` — события «двери открыты». Те же события и прибытия на этаж пишутся в `log.txt` в текущей папке:
+How to read it:
+
+- `[т 7]` — tick number.
+- `#2 ↑4` — elevator 2 is on floor 4.
+- The symbol before the floor is the state: `↑` moving up, `↓` moving down, `▣` doors open, `·` idle, `!` emergency (going to floor 1).
+- `+N` after the floor — passengers inside.
+
+Lines `[такт N] Лифт ...` are "doors opened" events. The same events, plus arrivals at floors, are written to `log.txt` in the current folder:
 
 ```
 [такт 4] Лифт 1 прибыл на этаж 4
 [такт 4] Лифт 1 открыл двери на этаже 4
 ```
 
-Если в сценарии ошибка, программа печатает строку с ошибкой и завершается с кодом 1. Например: `Ошибка в сценарии: Строка 3: не удалось разобрать команду «call 3 left»`.
+If the scenario has an error, the program prints it and exits with code 1. For example: `Ошибка в сценарии: Строка 3: не удалось разобрать команду «call 3 left»` ("Scenario error: line 3: could not parse command").
 
-## Как работает
+## How it works
 
-- Лифт едет на один этаж за такт и стоит с открытыми дверями 3 такта. Остановки обслуживает по порядку этажей. Таблица состояний — в `CLAUDE.md`.
-- Вызовы распределяет диспетчер (`IDispatcher`):
-  - `NearestIdleDispatcher` — ближайший свободный лифт; если свободных нет, вызов ждёт;
-  - `CollectiveDispatcher` — сначала лифт, который едет в сторону вызова и ещё не проехал его этаж, иначе ближайший свободный.
-- Вместимость лифта — 400 кг. Если пассажир не влезает, он ждёт следующий лифт.
+- An elevator moves one floor per tick and keeps its doors open for 3 ticks. It serves stops in floor order. The state table is in `CLAUDE.md` (in Russian).
+- A dispatcher (`IDispatcher`) assigns calls to elevators:
+  - `NearestIdleDispatcher` — the nearest free elevator; if none is free, the call waits;
+  - `CollectiveDispatcher` — first an elevator moving toward the call in the same direction that has not passed its floor yet, otherwise the nearest free one.
+- Elevator capacity is 400 kg. A passenger who does not fit waits for the next elevator.
 
-### Как сменить диспетчер
+### Switching the dispatcher
 
-Одна строка в `Shaft/Program.cs`: замени `new CollectiveDispatcher()` на `new NearestIdleDispatcher()`.
+One line in `Shaft/Program.cs`: replace `new CollectiveDispatcher()` with `new NearestIdleDispatcher()`.
 
 ```csharp
 IDispatcher dispatcher = new CollectiveDispatcher();
 ```
 
-На `scenario-multi.txt` попутный диспетчер справляется за 21 такт, ближайший свободный — за 24.
+On `scenario-multi.txt` the collective dispatcher finishes in 21 ticks, the nearest-idle one in 24.
 
-## Структура
+## Project structure
 
 ```
-Shaft.Core/    вся логика: Building, Elevator, диспетчеры, парсер сценария; без Console и без времени
-Shaft/         консоль: читает сценарий, крутит такты, печатает, пишет log.txt
-Shaft.Tests/   xUnit-тесты для Shaft.Core
+Shaft.Core/    all logic: Building, Elevator, dispatchers, scenario parser; no Console and no time
+Shaft/         console app: reads the scenario, runs ticks, prints, writes log.txt
+Shaft.Tests/   xUnit tests for Shaft.Core
 ```
 
-## Что не сделано
+## Not implemented
 
-- Нет интерактивного ввода и графического интерфейса: сценарий только из файла.
-- Направление вызова (`up`/`down`) учитывает только диспетчер. Сам лифт обслуживает остановки по порядку этажей, поэтому пассажир может сесть в лифт, который сначала едет в другую сторону.
-- Вместимость одна для всех лифтов, в сценарии её не задать.
-- Из режима ЧС нет выхода до конца сценария.
-- Пауза между тактами (500 мс) задана в коде, а не в аргументах.
+- No interactive input or GUI: scenarios come from a file only.
+- Only the dispatcher uses the call direction (`up`/`down`). The elevator itself serves stops in floor order, so a passenger may board an elevator that first goes the other way.
+- All elevators have the same capacity, and the scenario cannot change it.
+- There is no way out of emergency mode before the scenario ends.
+- The pause between ticks (500 ms) is set in code, not by an argument.
