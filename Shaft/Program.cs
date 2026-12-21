@@ -42,7 +42,7 @@ class Program
 
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         Console.WriteLine($"Прочитано команд: {cmds.Count}");
-        Console.WriteLine("Легенда: #N — номер лифта, ↑ едет вверх, ↓ едет вниз, ▣ двери открыты, · стоит; число — этаж, +N — пассажиров в лифте");
+        Console.WriteLine("Легенда: #N — номер лифта, ↑ едет вверх, ↓ едет вниз, ▣ двери открыты, · стоит, ! ЧС (едет на 1-й); число — этаж, +N — пассажиров в лифте");
 
         int? floors = null;
         int elevatorCount = 1;
@@ -96,8 +96,18 @@ class Program
         {
             foreach (var cmd in cmds)
             {
+                if (building.IsEmergency && cmd is CallCommand or GoCommand or PassengerCommand)
+                {
+                    Console.WriteLine($"[т {_tick}] Режим ЧС: команда {cmd} не принята");
+                    continue;
+                }
+
                 switch (cmd)
                 {
+                    case EmergencyCommand:
+                        building.StartEmergency();
+                        Console.WriteLine($"[т {_tick}] Режим ЧС: все лифты едут на 1-й этаж");
+                        break;
                     case CallCommand call:
                         building.AddCall(new Call(call.Floor, call.Dir));
                         break;
@@ -154,6 +164,7 @@ class Program
         ElevatorState.MovingUp => '↑',
         ElevatorState.MovingDown => '↓',
         ElevatorState.DoorsOpen => '▣',
+        ElevatorState.Emergency => '!',
         _ => '·'
     };
 }

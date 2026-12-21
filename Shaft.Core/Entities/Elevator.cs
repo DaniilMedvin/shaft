@@ -15,6 +15,7 @@ public class Elevator
     public int Capacity { get; }
     public int Load => _passengers.Sum(p => p.Weight);
     public IReadOnlyList<Passenger> Passengers => _passengers;
+    public bool IsInEmergency { get; private set; }
     public event EventHandler<ElevatorEventArgs>? DoorsOpened;
     public event EventHandler<ElevatorEventArgs>? Arrived;
 
@@ -32,6 +33,7 @@ public class Elevator
 
     public void RequestFloor(int floor)
     {
+        if (IsInEmergency) return;
         if (floor == CurrentFloor && State == ElevatorState.Idle) { OpenDoors(); return; }
         if (floor == CurrentFloor && State == ElevatorState.DoorsOpen) return;
 
@@ -48,6 +50,14 @@ public class Elevator
 
         _passengers.Add(passenger);
         RequestFloor(passenger.To);
+    }
+
+    public void StartEmergency()
+    {
+        IsInEmergency = true;
+        _requestedFloors.Clear();
+        _doorsOpenTicks = 0;
+        State = ElevatorState.Emergency;
     }
 
     public void Step()
@@ -76,6 +86,19 @@ public class Elevator
                 TryOpenIfTargetFloor();
                 break;
 
+            case ElevatorState.Emergency:
+                if (CurrentFloor > 1)
+                {
+                    CurrentFloor--;
+                }
+
+                if (CurrentFloor == 1)
+                {
+                    Arrived?.Invoke(this, new ElevatorEventArgs(Number, CurrentFloor));
+                    OpenDoors();
+                }
+                break;
+
             case ElevatorState.DoorsOpen:
                 _doorsOpenTicks++;
                 if (_doorsOpenTicks >= DoorOpenDuration)
@@ -98,7 +121,8 @@ public class Elevator
 
     private void OpenDoors()
     {
-        _passengers.RemoveAll(p => p.To == CurrentFloor);
+        // при ЧС выходят все, иначе — только те, кому сюда
+        _passengers.RemoveAll(p => IsInEmergency || p.To == CurrentFloor);
         State = ElevatorState.DoorsOpen;
         DoorsOpened?.Invoke(this, new ElevatorEventArgs(Number, CurrentFloor));
     }
