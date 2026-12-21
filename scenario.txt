@@ -1,0 +1,7 @@
+floors 10
+elevators 1
+call 3 up        # вызов с 3-го этажа вверх
+call 6 down
+wait 2           # 2 такта без новых команд
+go 1 8           # в лифте 1 нажали «8»
+call 5 up
