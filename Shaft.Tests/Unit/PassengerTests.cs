@@ -94,4 +94,20 @@ public class PassengerTests
 
         Assert.Throws<InvalidFloorException>(() => building.AddPassenger(new Passenger(4, 4, 70)));
     }
+
+    [Fact]
+    public void Step_PassengersOnSameFloorOppositeWays_CallsOneElevator()
+    {
+        var first = new Elevator(1);
+        var second = new Elevator(2);
+        second.MoveTo(9);
+        var building = new Building(FloorsCount, first, second);
+
+        building.AddPassenger(new Passenger(5, 8, 70));
+        building.AddPassenger(new Passenger(5, 2, 70));
+        building.Step();
+
+        Assert.Contains(5, first.RequestedFloors);
+        Assert.True(second.IsFree);
+    }
 }

@@ -135,14 +135,13 @@ public class Building
     {
         foreach (var passenger in _waiting)
         {
-            var call = new Call(passenger.From, passenger.Dir);
-            bool served = _pendingCalls.Contains(call) || Elevators.Any(e =>
+            bool served = _pendingCalls.Any(c => c.Floor == passenger.From) || Elevators.Any(e =>
                 e.RequestedFloors.Contains(passenger.From)
                 || (e.State == ElevatorState.DoorsOpen && e.CurrentFloor == passenger.From));
 
             if (!served)
             {
-                _pendingCalls.Enqueue(call);
+                _pendingCalls.Enqueue(new Call(passenger.From, passenger.Dir));
             }
         }
     }
