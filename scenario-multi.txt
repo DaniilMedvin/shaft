@@ -1,0 +1,12 @@
+floors 12
+elevators 3
+call 4 up
+call 9 down
+wait 2
+call 6 up
+call 2 up
+wait 3
+go 1 10
+call 11 down
+wait 2
+call 7 down
