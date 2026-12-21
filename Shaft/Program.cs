@@ -68,7 +68,8 @@ class Program
         }
 
         var elevators = Enumerable.Range(1, elevatorCount).Select(n => new Elevator(n)).ToArray();
-        var building = new Building(floors.Value, elevators);
+        IDispatcher dispatcher = new CollectiveDispatcher(); // или new NearestIdleDispatcher()
+        var building = new Building(floors.Value, dispatcher, elevators);
         foreach (var elevator in elevators)
         {
             elevator.DoorsOpened += (_, e) =>
@@ -115,6 +116,7 @@ class Program
             return 1;
         }
 
+        Console.WriteLine($"Сценарий выполнен за {_tick} тактов ({dispatcher.GetType().Name})");
         return 0;
     }
 
