@@ -121,7 +121,6 @@ public class Elevator
 
     private void OpenDoors()
     {
-        // при ЧС выходят все, иначе — только те, кому сюда
         _passengers.RemoveAll(p => IsInEmergency || p.To == CurrentFloor);
         State = ElevatorState.DoorsOpen;
         DoorsOpened?.Invoke(this, new ElevatorEventArgs(Number, CurrentFloor));
