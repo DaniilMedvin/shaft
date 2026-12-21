@@ -127,6 +127,22 @@ public static class ScenarioParser
                     return true;
                 }
 
+            case "passenger":
+                {
+                    if (parts.Length != 4
+                        || !int.TryParse(parts[1], out var from)
+                        || !int.TryParse(parts[2], out var to)
+                        || !int.TryParse(parts[3], out var weight)
+                        || weight <= 0)
+                    {
+                        command = null;
+                        return false;
+                    }
+
+                    command = new PassengerCommand(from, to, weight);
+                    return true;
+                }
+
             default:
                 command = null;
                 return false;
