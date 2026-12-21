@@ -72,7 +72,7 @@ class Program
         }
 
         var elevators = Enumerable.Range(1, elevatorCount).Select(n => new Elevator(n)).ToArray();
-        IDispatcher dispatcher = new CollectiveDispatcher(); // или new NearestIdleDispatcher()
+        IDispatcher dispatcher = new CollectiveDispatcher();
         var building = new Building(floors.Value, dispatcher, elevators);
         FileLogger logger;
         try
@@ -84,7 +84,7 @@ class Program
             Console.WriteLine($"Не удалось открыть {LogPath}: {ex.Message}");
             return 1;
         }
-        using var log = logger; // файл закроется при любом выходе из Main
+        using var log = logger;
 
         foreach (var elevator in elevators)
         {

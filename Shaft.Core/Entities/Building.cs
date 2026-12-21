@@ -76,7 +76,6 @@ public class Building
         elevator.RequestFloor(floor);
     }
 
-    // Все лифты едут на 1-й без остановок, вызовы и ждущие пассажиры сбрасываются, новые не принимаются.
     public void StartEmergency()
     {
         IsEmergency = true;
@@ -99,7 +98,6 @@ public class Building
             var elevator = _dispatcher.Choose(call, Elevators);
             if (elevator is null)
             {
-                // все лифты заняты — вызов ждёт следующего такта
                 _pendingCalls.Enqueue(call);
             }
             else
@@ -125,12 +123,10 @@ public class Building
             }
             catch (OverloadException)
             {
-                // не влез — остаётся ждать, CallForWaitingPassengers позовёт другой лифт
             }
         }
     }
 
-    // Вызов нужен, только если к этажу пассажира ещё никто не едет и там не стоит лифт с открытыми дверями.
     private void CallForWaitingPassengers()
     {
         foreach (var passenger in _waiting)

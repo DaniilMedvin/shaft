@@ -9,7 +9,6 @@ public sealed class FileLogger : IDisposable
 
     public FileLogger(string path, Func<int> currentTick)
     {
-        // AutoFlush: при Ctrl+C using не сработает, а строки уже должны быть в файле
         _writer = new StreamWriter(path, append: false) { AutoFlush = true };
         _currentTick = currentTick;
     }

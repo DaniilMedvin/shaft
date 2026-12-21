@@ -15,7 +15,6 @@ public class CollectiveDispatcher : IDispatcher
         return passing ?? _fallback.Choose(call, elevators);
     }
 
-    // Лифт едет в ту же сторону, что и вызов, и ещё не доехал до его этажа.
     private static bool IsOnTheWay(Elevator elevator, Call call) => (elevator.State, call.Dir) switch
     {
         (ElevatorState.MovingUp, Direction.Up) => elevator.CurrentFloor < call.Floor,
